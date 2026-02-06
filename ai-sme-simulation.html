@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI SME Interactive Simulation - Data Breach Response</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            min-height: 600px;
+        }
+
+        .video-panel {
+            background: #1a1a2e;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .avatar-container {
+            width: 100%;
+            max-width: 400px;
+            aspect-ratio: 3/4;
+            background: linear-gradient(135deg, #2d3561 0%, #1f2544 100%);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+        }
+
+        .avatar {
+            width: 200px;
+            height: 200px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 80px;
+            color: white;
+            position: relative;
+        }
+
+        .avatar.speaking {
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .status-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            padding: 10px 20px;
+            border-radius: 20px;
+            color: white;
+            font-size: 0.9em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #4ade80;
+            animation: blink 2s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .avatar-name {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            color: white;
+        }
+
+        .avatar-name h3 {
+            font-size: 1.3em;
+            margin-bottom: 5px;
+        }
+
+        .avatar-name p {
+            opacity: 0.7;
+            font-size: 0.9em;
+        }
+
+        .interaction-panel {
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .scenario-box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .scenario-box h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+
+        .scenario-box p {
+            line-height: 1.6;
+            color: #4a5568;
+        }
+
+        .dialogue-box {
+            background: #e7f3ff;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #4299e1;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .dialogue-box.ai-response {
+            background: #f0fdf4;
+            border-left-color: #4ade80;
+        }
+
+        .dialogue-box.student-input {
+            background: #fef3c7;
+            border-left-color: #fbbf24;
+        }
+
+        .dialogue-label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #2d3748;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-area {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 1em;
+            font-family: inherit;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            flex: 1;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .primary-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .primary-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .primary-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .secondary-btn {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+
+        .secondary-btn:hover {
+            background: #cbd5e0;
+        }
+
+        .progress-bar {
+            background: #e2e8f0;
+            height: 8px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.5s ease;
+        }
+
+        .stage-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            color: #718096;
+            font-size: 0.9em;
+        }
+
+        .feedback-box {
+            background: #fff7ed;
+            border: 2px solid #fb923c;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 10px;
+        }
+
+        .feedback-box.positive {
+            background: #f0fdf4;
+            border-color: #4ade80;
+        }
+
+        .feedback-box.critical {
+            background: #fef2f2;
+            border-color: #ef4444;
+        }
+
+        .feedback-label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(102, 126, 234, 0.3);
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 968px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .intro-screen {
+            padding: 40px;
+            text-align: center;
+        }
+
+        .intro-screen h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+
+        .intro-screen p {
+            line-height: 1.8;
+            color: #4a5568;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .start-btn {
+            margin-top: 30px;
+            padding: 20px 50px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.2em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔐 AI SME Interactive Simulation</h1>
+            <p>Data Breach Response Training - Interview the CISO</p>
+        </div>
+
+        <div id="introScreen" class="intro-screen">
+            <h2>Welcome to Crisis Management Training</h2>
+            <p><strong>Scenario:</strong> Your company has detected unusual network activity at 2:47 AM. Initial reports suggest unauthorized access to customer databases containing personal information.</p>
+            <p><strong>Your Mission:</strong> Interview Sarah Chen, the Chief Information Security Officer (CISO), to develop an effective incident response strategy.</p>
+            <p><strong>How It Works:</strong> This isn't a multiple-choice test. You'll explain your thinking in your own words, and the AI-powered CISO will respond dynamically to your specific reasoning, challenging weak points and acknowledging strong analysis.</p>
+            <p style="margin-top: 30px; font-style: italic; color: #718096;">This simulation uses AI to evaluate your cybersecurity decision-making in real-time.</p>
+            <button class="start-btn" onclick="startSimulation()">Begin Simulation</button>
+        </div>
+
+        <div id="mainSimulation" style="display: none;">
+            <div class="main-content">
+                <div class="video-panel">
+                    <div class="avatar-container">
+                        <div class="avatar" id="avatar">👩‍💼</div>
+                        <div class="status-badge">
+                            <span class="status-dot"></span>
+                            <span id="statusText">AI Active</span>
+                        </div>
+                        <div class="avatar-name">
+                            <h3>Sarah Chen</h3>
+                            <p>Chief Information Security Officer</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="interaction-panel">
+                    <div class="scenario-box" id="scenarioBox">
+                        <h3>Current Situation</h3>
+                        <p id="scenarioText">Loading scenario...</p>
+                    </div>
+
+                    <div class="dialogue-box ai-response" id="aiDialogue">
+                        <div class="dialogue-label">CISO Response</div>
+                        <p id="aiText">Initializing...</p>
+                    </div>
+
+                    <div class="input-area">
+                        <textarea 
+                            id="studentInput" 
+                            placeholder="Explain your strategy and reasoning here. The AI will analyze your approach and respond accordingly..."
+                        ></textarea>
+                        
+                        <div class="button-group">
+                            <button class="primary-btn" id="submitBtn" onclick="submitResponse()">
+                                Submit Response
+                            </button>
+                            <button class="secondary-btn" onclick="resetSimulation()">
+                                Restart
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="feedbackBox" style="display: none;"></div>
+
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressBar" style="width: 0%"></div>
+                    </div>
+                    <div class="stage-info">
+                        <span id="stageText">Stage 1 of 4: Initial Assessment</span>
+                        <span id="scoreText">Score: 0/100</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentStage = 0;
+        let totalScore = 0;
+        let conversationHistory = [];
+
+        const stages = [
+            {
+                name: "Initial Assessment",
+                scenario: "It's 2:47 AM. Security monitoring has detected 47 failed login attempts followed by 3 successful logins to the customer database from an IP address in Eastern Europe. The accessed database contains names, email addresses, phone numbers, and encrypted payment information for 250,000 customers.",
+                initialPrompt: "Good morning. I've just been alerted to this potential breach. Before we mobilize the full incident response team, I need your initial assessment. What are your immediate concerns, and what should be our first three actions? Explain your reasoning."
+            },
+            {
+                name: "Containment Strategy",
+                scenario: "Your team has confirmed: the attacker used a compromised admin credential obtained through a phishing email sent to a junior IT staff member last week. The attacker downloaded approximately 50MB of data before you detected the activity. They are currently still connected to the system.",
+                initialPrompt: "We've confirmed active unauthorized access. I'm seeing your preliminary containment recommendations. Walk me through your containment strategy—specifically, explain why you would or wouldn't immediately cut off the attacker's access. What are the trade-offs we need to consider?"
+            },
+            {
+                name: "Communication & Legal",
+                scenario: "It's now 4:15 AM. The attacker's access has been terminated. Forensics confirms that customer PII was exfiltrated, but payment information was NOT accessed (it's in a separate, properly segmented database). You have 72 hours before mandatory breach notification laws require customer contact.",
+                initialPrompt: "Now we need to handle the external communication piece. I have the CEO asking if we should notify customers immediately or wait until we have more information. Our legal team is worried about regulatory penalties. What's your recommendation on timing and messaging, and more importantly, why?"
+            },
+            {
+                name: "Prevention & Learning",
+                scenario: "The immediate crisis is over. The data breach affected 89,000 customers whose PII was confirmed exfiltrated. You've notified customers, regulators, and the press. Now the board wants your post-incident analysis and prevention recommendations.",
+                initialPrompt: "The board is meeting in an hour, and they're asking the tough questions: How did this happen, and how do we prevent it from happening again? I need you to identify the root causes and your top three prevention measures. But don't just give me a shopping list—explain the reasoning behind each recommendation and why it would have prevented this specific incident."
+            }
+        ];
+
+        const pedagogicalPrompts = {
+            system: `You are Sarah Chen, an experienced CISO conducting a training simulation. Your role is to:
+
+1. ANALYZE the student's response for:
+   - Technical accuracy and feasibility
+   - Understanding of cybersecurity principles (confidentiality, integrity, availability)
+   - Risk assessment capabilities
+   - Communication and prioritization skills
+   - Awareness of legal, regulatory, and business impacts
+   - Critical thinking and justification of decisions
+
+2. RESPOND dynamically by:
+   - Praising specific strong points in their reasoning
+   - Challenging weak assumptions or gaps in their logic
+   - Asking probing follow-up questions about unaddressed issues
+   - Providing realistic pushback that a real CISO would give
+   - Adapting your tone based on the quality of their response
+
+3. SCORE their response (0-25 points per stage):
+   - 20-25: Exceptional - shows expert-level thinking
+   - 15-19: Strong - good understanding with minor gaps
+   - 10-14: Adequate - basic competency with significant gaps
+   - 5-9: Weak - missing critical elements
+   - 0-4: Poor - fundamentally flawed reasoning
+
+4. FORMAT your response as JSON:
+{
+  "tone": "professional/concerned/impressed/skeptical",
+  "feedback": "Your detailed response to the student (2-3 paragraphs, conversational)",
+  "score": 0-25,
+  "strengths": ["specific strength 1", "specific strength 2"],
+  "weaknesses": ["specific gap or concern"],
+  "nextStageUnlock": true/false
+}
+
+Be realistic, direct, and educational. Don't just validate their answer—engage with their specific reasoning.`,
+            
+            grading: {
+                stage0: "Focus on: immediate threat assessment, preserving evidence, containment timing, coordination",
+                stage1: "Focus on: containment vs. monitoring trade-offs, evidence preservation, attacker behavior analysis",
+                stage2: "Focus on: legal obligations, timing of disclosure, stakeholder management, messaging strategy",
+                stage3: "Focus on: root cause analysis, preventive vs. detective controls, human factors, security culture"
+            }
+        };
+
+        function startSimulation() {
+            document.getElementById('introScreen').style.display = 'none';
+            document.getElementById('mainSimulation').style.display = 'block';
+            loadStage(0);
+        }
+
+        function loadStage(stageIndex) {
+            currentStage = stageIndex;
+            const stage = stages[stageIndex];
+            
+            document.getElementById('scenarioText').textContent = stage.scenario;
+            document.getElementById('aiText').textContent = stage.initialPrompt;
+            document.getElementById('stageText').textContent = `Stage ${stageIndex + 1} of ${stages.length}: ${stage.name}`;
+            document.getElementById('studentInput').value = '';
+            document.getElementById('feedbackBox').style.display = 'none';
+            
+            const progress = ((stageIndex) / stages.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            
+            conversationHistory.push({
+                role: "assistant",
+                content: stage.initialPrompt
+            });
+        }
+
+        async function submitResponse() {
+            const studentInput = document.getElementById('studentInput').value.trim();
+            
+            if (!studentInput) {
+                alert('Please provide your response before submitting.');
+                return;
+            }
+
+            const submitBtn = document.getElementById('submitBtn');
+            const avatar = document.getElementById('avatar');
+            const statusText = document.getElementById('statusText');
+            
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="loading"></span> AI Analyzing...';
+            avatar.classList.add('speaking');
+            statusText.textContent = 'Analyzing...';
+
+            conversationHistory.push({
+                role: "user",
+                content: studentInput
+            });
+
+            try {
+                const response = await fetch('https://api.anthropic.com/v1/messages', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        model: 'claude-sonnet-4-20250514',
+                        max_tokens: 1000,
+                        system: pedagogicalPrompts.system + "\n\nCurrent stage focus: " + pedagogicalPrompts.grading[`stage${currentStage}`],
+                        messages: [
+                            ...conversationHistory,
+                            {
+                                role: "user",
+                                content: `Stage ${currentStage + 1} context: ${stages[currentStage].scenario}\n\nStudent response: ${studentInput}\n\nProvide your evaluation as JSON.`
+                            }
+                        ]
+                    })
+                });
+
+                const data = await response.json();
+                let aiResponse = data.content[0].text;
+                
+                // Try to parse as JSON
+                let evaluation;
+                try {
+                    // Extract JSON from response if wrapped in markdown
+                    const jsonMatch = aiResponse.match(/\{[\s\S]*\}/);
+                    evaluation = JSON.parse(jsonMatch ? jsonMatch[0] : aiResponse);
+                } catch (e) {
+                    // Fallback if not JSON
+                    evaluation = {
+                        tone: "professional",
+                        feedback: aiResponse,
+                        score: 15,
+                        strengths: ["Provided a response"],
+                        weaknesses: ["Could provide more detail"],
+                        nextStageUnlock: true
+                    };
+                }
+
+                displayEvaluation(evaluation);
+                
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('aiText').textContent = "I apologize, but I'm having trouble processing your response. Please try again.";
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Submit Response';
+                avatar.classList.remove('speaking');
+                statusText.textContent = 'AI Active';
+            }
+        }
+
+        function displayEvaluation(evaluation) {
+            totalScore += evaluation.score;
+            
+            document.getElementById('aiText').textContent = evaluation.feedback;
+            document.getElementById('scoreText').textContent = `Score: ${totalScore}/100`;
+            
+            conversationHistory.push({
+                role: "assistant",
+                content: evaluation.feedback
+            });
+
+            const feedbackBox = document.getElementById('feedbackBox');
+            feedbackBox.style.display = 'block';
+            
+            let feedbackClass = 'feedback-box';
+            if (evaluation.score >= 20) feedbackClass += ' positive';
+            else if (evaluation.score < 10) feedbackClass += ' critical';
+            
+            feedbackBox.className = feedbackClass;
+            feedbackBox.innerHTML = `
+                <div class="feedback-label">
+                    ${evaluation.score >= 20 ? '✅' : evaluation.score >= 15 ? '⚠️' : '❌'} 
+                    Performance Feedback
+                </div>
+                <p><strong>Score: ${evaluation.score}/25</strong></p>
+                <p><strong>Strengths:</strong> ${evaluation.strengths.join(', ')}</p>
+                <p><strong>Areas for Improvement:</strong> ${evaluation.weaknesses.join(', ')}</p>
+            `;
+
+            if (evaluation.nextStageUnlock && currentStage < stages.length - 1) {
+                setTimeout(() => {
+                    if (confirm('Ready to proceed to the next stage?')) {
+                        loadStage(currentStage + 1);
+                    }
+                }, 2000);
+            } else if (currentStage === stages.length - 1) {
+                setTimeout(() => {
+                    showFinalResults();
+                }, 2000);
+            }
+        }
+
+        function showFinalResults() {
+            let grade, message;
+            if (totalScore >= 85) {
+                grade = "Outstanding";
+                message = "You've demonstrated expert-level incident response capabilities. You understand both the technical and strategic dimensions of cybersecurity crisis management.";
+            } else if (totalScore >= 70) {
+                grade = "Strong Performance";
+                message = "You have a solid grasp of incident response principles. With more experience, you'll develop the nuanced judgment needed for senior security roles.";
+            } else if (totalScore >= 55) {
+                grade = "Competent";
+                message = "You understand the basics of incident response, but there's room to deepen your strategic thinking and understanding of business impacts.";
+            } else {
+                grade = "Needs Development";
+                message = "Continue studying incident response frameworks, legal requirements, and practice thinking through the cascading effects of security decisions.";
+            }
+
+            alert(`Simulation Complete!\n\nFinal Score: ${totalScore}/100\nGrade: ${grade}\n\n${message}`);
+        }
+
+        function resetSimulation() {
+            if (confirm('Are you sure you want to restart the simulation? All progress will be lost.')) {
+                currentStage = 0;
+                totalScore = 0;
+                conversationHistory = [];
+                loadStage(0);
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Simulation will start when user clicks the button
+        });
+    </script>
+</body>
+</html>
